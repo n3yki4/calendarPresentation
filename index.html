@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мои смены: презентация приложения</title>
+<meta name="theme-color" content="#11151b">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;600&display=swap">
+<style>
+:root{--bg:#11151b;--s:#1a2028;--s2:#232a34;--ink:#e9edf2;--mut:#9ca8b6;--line:#2f3843;--blue:#2a67cf;--vio:#6a4bc8;--teal:#0f9d8a;--red:#ff7385;--redf:#58242e;--amb:#ffa95a;--ambf:#5c3d17;--fd:"Unbounded","Golos Text",system-ui,sans-serif;--fb:"Golos Text",system-ui,sans-serif;--ease:cubic-bezier(.2,.85,.25,1)}
+*{box-sizing:border-box;margin:0}
+html{scroll-snap-type:y proximity;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:400 clamp(16px,1.5vw,19px)/1.55 var(--fb);overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--blue),var(--vio));z-index:10}
+#dots{position:fixed;right:clamp(8px,2vw,22px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;z-index:10}
+#dots button{width:22px;height:22px;display:grid;place-items:center}
+#dots button::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--line);transition:.35s var(--ease)}
+#dots button.on::after{background:var(--ink);height:22px;border-radius:4px}
+.slide{min-height:100dvh;scroll-snap-align:start;display:grid;align-items:center;padding:clamp(28px,6vw,72px) clamp(24px,8vw,110px) clamp(28px,6vw,72px) clamp(24px,6vw,90px)}
+.wrap{width:100%;max-width:1120px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,70px);align-items:center}
+h1,h2{font-family:var(--fd);font-weight:600;letter-spacing:-.02em;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(38px,7vw,84px)}
+h2{font-size:clamp(26px,4vw,46px);margin-bottom:.5em}
+.lead{color:var(--mut);max-width:30em}
+.txt>*+*{margin-top:18px}
+.txt{clip-path:inset(0 0 0 0)}
+.hd{display:block;overflow:hidden}
+.hd>span{display:block;transform:translateY(105%);transition:transform .9s var(--ease)}
+.in .hd>span{transform:none}
+.txt p,.txt ul{opacity:0;transition:opacity .9s .35s}
+.in .txt p,.in .txt ul{opacity:1}
+.demo{display:flex;justify-content:center}
+
+/* Календарь героя */
+.cal{width:min(100%,460px);display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.cal i{aspect-ratio:1/1.12;border-radius:11px;background:var(--s2);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 0 5px;font:600 13px var(--fb);font-style:normal;color:var(--mut);transform:scale(.2);opacity:0;transition:transform .6s var(--ease),opacity .4s,background .6s}
+.in .cal i{transform:none;opacity:1}
+.cal i b{font-size:11px;font-weight:700;color:#fff;min-height:1em}
+.cal i.f{background:var(--redf);color:var(--red)}
+.cal i.u{background:var(--ambf);color:var(--amb)}
+.cal i.d.on{background:var(--blue);color:#fff}
+.cal i.n.on{background:var(--vio);color:#fff}
+
+/* Список «почему» */
+.why{list-style:none;padding:0}
+.why li{padding:18px 0;border-top:1px solid var(--line);transform:translateX(40px);opacity:0;transition:transform .8s var(--ease),opacity .8s;transition-delay:calc(var(--i)*.15s + .3s)}
+.in .why li{transform:none;opacity:1}
+.why b{display:block;font:600 clamp(18px,2.2vw,24px)/1.25 var(--fd)}
+.why span{color:var(--mut)}
+
+/* График */
+.chips{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.chips button{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);font-weight:600;transition:.3s}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.strip i{aspect-ratio:1;border-radius:10px;background:var(--s2);display:grid;place-items:center;font:600 14px var(--fb);font-style:normal;color:var(--mut);transition:background .5s var(--ease),color .5s,transform .5s var(--ease)}
+.strip i.on{background:var(--blue);color:#fff;transform:scale(1.07)}
+.pnote{margin-top:14px;color:var(--mut);font-size:14px}
+
+/* Итоги */
+.tot{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);border-radius:14px;background:var(--s);padding:18px 0}
+.tot div{text-align:center;border-left:1px solid var(--line);padding:0 4px}
+.tot div:first-child{border-left:0}
+.tot b{display:block;font:600 clamp(22px,3.6vw,38px)/1.2 var(--fd);font-variant-numeric:tabular-nums}
+.tot small{color:var(--mut);font-size:clamp(11px,1.3vw,14px)}
+.tot .r b,.tot .r small{color:var(--red)}.tot .a b,.tot .a small{color:var(--amb)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;color:var(--mut);font-size:14px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:7px;vertical-align:-1px;background:var(--c)}
+
+/* Заметка */
+.note{width:min(100%,400px);background:var(--s);border:1px solid var(--line);border-radius:18px;padding:22px;transform:rotate(-2deg);transition:transform 1s var(--ease)}
+.in .note{transform:rotate(0)}
+.note h3{font:600 22px/1.25 var(--fb);margin-bottom:4px}
+.note small{color:var(--mut);display:block;margin-bottom:14px}
+.ck{display:flex;gap:12px;align-items:center;padding:9px 0;transition:color .4s}
+.ck::before{content:"";width:22px;height:22px;flex:none;border-radius:50%;border:1.8px solid var(--mut);transition:.35s var(--ease)}
+.ck.done{color:var(--mut);text-decoration:line-through}
+.ck.done::before{background:var(--teal);border-color:var(--teal);box-shadow:inset 0 0 0 4px var(--s)}
+
+/* Деньги */
+.money{width:min(100%,430px);display:flex;flex-direction:column;gap:14px}
+.box{background:var(--s);border:1px solid var(--line);border-radius:16px;padding:18px}
+.sw{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:12px}
+.tg{width:52px;height:32px;border-radius:16px;background:var(--s2);box-shadow:inset 0 0 0 1.5px var(--mut);position:relative;transition:.4s}
+.tg::after{content:"";position:absolute;top:5px;left:5px;width:22px;height:22px;border-radius:50%;background:var(--mut);transition:.4s var(--ease)}
+.tg.on{background:var(--teal);box-shadow:none}
+.tg.on::after{left:23px;top:3px;width:26px;height:26px;background:#fff}
+.row{display:flex;justify-content:space-between;color:var(--mut);padding:3px 0;font-variant-numeric:tabular-nums}
+.row b{color:var(--ink);font-weight:600}
+.row.big{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;color:var(--ink)}
+.row.big b{font:600 24px var(--fd)}
+.row.x{transition:opacity .4s,max-height .4s;max-height:30px;overflow:hidden}
+.row.x.off{opacity:0;max-height:0;padding:0}
+.goal+.goal{margin-top:12px}
+.goal div:first-child{display:flex;justify-content:space-between;font-weight:600}
+.goal span{color:var(--mut);font-weight:400}
+.bar{height:8px;border-radius:4px;background:var(--s2);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:4px;background:var(--teal);transition:width 1.5s .6s var(--ease)}
+.in .bar i{width:var(--w)}
+
+/* Возможности */
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;list-style:none;padding:0}
+.feat li{padding:14px 0;border-top:1px solid var(--line)}
+.feat b{display:block;font-weight:600}
+.feat span{color:var(--mut);font-size:15px}
+.cta{display:inline-block;margin-top:26px;padding:14px 26px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:600}
+.qr{position:relative;width:min(100%,340px);aspect-ratio:1;background:#fff;border-radius:22px;padding:8px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(42,103,207,.35);transform:scale(.85) rotate(-3deg);opacity:0;transition:transform 1s var(--ease),opacity .8s}
+.in .qr{transform:none;opacity:1}
+.qr svg{display:block;width:100%;height:100%}
+.qr::after{content:"";position:absolute;left:0;right:0;top:0;height:22%;background:linear-gradient(180deg,rgba(42,103,207,0),rgba(42,103,207,.45));border-bottom:2px solid var(--blue);transform:translateY(-100%);animation:scan 3.2s 1.2s ease-in-out infinite}
+@keyframes scan{0%{transform:translateY(-100%)}60%,100%{transform:translateY(460%)}}
+.link{display:inline-block;margin-top:6px;color:var(--ink);font-weight:600;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:4px}
+.back{display:inline-block;margin-top:22px;color:var(--mut);font-size:15px}
+.steps{list-style:none;padding:0;counter-reset:st}
+.steps li{counter-increment:st;display:flex;gap:16px;align-items:flex-start;padding:15px 0;border-top:1px solid var(--line);animation:stp .6s var(--ease) both;animation-delay:calc(var(--i)*.12s)}
+.steps li::before{content:counter(st);flex:none;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:600 15px var(--fb)}
+.steps b{font-weight:600}
+.steps[hidden]{display:none}
+@keyframes stp{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bg i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(90px);opacity:.28;animation:fl 22s ease-in-out infinite alternate}
+.bg i:nth-child(1){background:var(--blue);left:-20vmax;top:-20vmax}
+.bg i:nth-child(2){background:var(--vio);right:-25vmax;bottom:-25vmax;animation-delay:-9s}
+@keyframes fl{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+
+@media(max-width:820px){
+.wrap{grid-template-columns:1fr}
+.slide{padding:64px 22px 48px 22px}
+#dots{display:none}
+.feat{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}
+*,*::before,*::after{transition:none!important;animation:none!important}
+.hd>span,.why li,.txt p,.txt ul,.cal i{transform:none;opacity:1}
+.bar i{width:var(--w)}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i></div>
+<div id="bar"></div>
+<nav id="dots" aria-label="Слайды"></nav>
+
+<section class="slide" id="s1">
+  <div class="wrap">
+    <div class="txt">
+      <h1><span class="hd"><span>Мои смены</span></span></h1>
+      <p class="lead">Календарь для тех, кто работает по графику. Отметил смену, и сразу видно часы, выходные, праздники и деньги.</p>
+      <p class="lead">Пролистайте вниз, чтобы увидеть, чем он удобен.</p>
+    </div>
+    <div class="demo"><div class="cal" id="cal" role="img" aria-label="Пример календаря с отмеченными днями и ночными сменами"></div></div>
+  </div>
+</section>
+
+<section class="slide" id="s2">
+  <div class="wrap">
+    <div class="txt">
+      <h2><span class="hd"><span>Почему именно он</span></span></h2>
+      <p class="lead">Он делает одну работу и делает её быстро: показывает ваш график и считает, что из него получается.</p>
+    </div>
+    <ul class="why">
+      <li style="--i:0"><b>Смена за одно касание</b><span>Режим «Отметить смены»: выбрали тип и нажимаете на дни. Повторное нажатие убирает отметку.</span></li>
+      <li style="--i:1"><b>Работает без интернета</b><span>Приложение хранится на телефоне и открывается в метро, на вахте и в подвале.</span></li>
+      <li style="--i:2"><b>Ваши данные видите только вы</b><span>Смены, заметки и накопления лежат в вашем аккаунте и на вашем устройстве.</span></li>
+      <li style="--i:3"><b>Ничего лишнего</b><span>Нет рекламы в интерфейсе, нет длинных настроек: открыл и отметил.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" id="s3">
+  <div class="wrap">
+    <div class="txt">
+      <h2><span class="hd"><span>Весь график за секунду</span></span></h2>
+      <p class="lead">Выберите «2/2», «3/3», «1/3» или «Вс–Чт», дату старта и срок до 12 месяцев. Приложение заполнит календарь само. Не то получилось? Кнопка «Отменить» вернёт всё как было.</p>
+    </div>
+    <div>
+      <div class="chips" id="chips" role="group" aria-label="Тип графика">
+        <button type="button" aria-pressed="true">2/2</button>
+        <button type="button" aria-pressed="false">3/3</button>
+        <button type="button" aria-pressed="false">1/3</button>
+      </div>
+      <div class="strip" id="strip"></div>
+      <p class="pnote">Первые две недели графика. Нажмите на тип, чтобы сравнить.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s4">
+  <div class="wrap">
+    <div class="txt">
+      <h2><span class="hd"><span>Итог месяца без калькулятора</span></span></h2>
+      <p class="lead">Под календарём всегда видно, сколько смен и часов в месяце. Время работы можно задать для типа смены или для одного дня, часы посчитаются сами, даже если смена идёт через полночь.</p>
+      <p class="lead">Пятница и суббота, воскресенье и нерабочие праздники России окрашены, поэтому работу в выходные не пропустить.</p>
+    </div>
+    <div>
+      <div class="tot" id="tot">
+        <div><b data-to="15">0</b><small>смен</small></div>
+        <div><b data-to="180">0</b><small>часов</small></div>
+        <div class="r"><b data-to="8">0</b><small>пт, сб</small></div>
+        <div class="a"><b data-to="4">0</b><small>вс</small></div>
+        <div class="r"><b data-to="1">0</b><small>праздн.</small></div>
+      </div>
+      <div class="legend"><span style="--c:var(--redf)">пятница, суббота, праздник</span><span style="--c:var(--ambf)">воскресенье</span></div>
+      <p class="pnote">Цифры на примере одного месяца.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s5">
+  <div class="wrap">
+    <div class="txt">
+      <h2><span class="hd"><span>Заметки там, где нужны</span></span></h2>
+      <p class="lead">Подмена, просьба коллеги, что взять на смену. Заметку можно привязать к дню, и в календаре появится точка. Есть чек-листы, жирный текст, цвета, закрепление и поиск.</p>
+    </div>
+    <div class="demo">
+      <div class="note">
+        <h3>Что взять на ночь</h3>
+        <small>К дню: 14 ноября</small>
+        <div class="ck">Пропуск и зарядку</div>
+        <div class="ck">Термос с чаем</div>
+        <div class="ck">Сдать отчёт сменщику</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s6">
+  <div class="wrap">
+    <div class="txt">
+      <h2><span class="hd"><span>Деньги: зарплата и накопления</span></span></h2>
+      <p class="lead">Калькулятор вычитает 13%. Вычет можно выключить, а можно ввести сумму «на руки» и узнать, сколько было до налога.</p>
+      <p class="lead">В накоплениях записываете, сколько отложили и на что. Приложение покажет общий итог и сумму по каждой цели.</p>
+    </div>
+    <div class="money">
+      <div class="box">
+        <div class="sw"><span>Вычитать 13%</span><span class="tg on" id="tg"></span></div>
+        <div class="row"><span>До вычета</span><b id="mg">0</b></div>
+        <div class="row x" id="mx"><span>НДФЛ 13%</span><b id="mt">0</b></div>
+        <div class="row big"><span>На руки</span><b id="mn">0</b></div>
+      </div>
+      <div class="box">
+        <div class="goal"><div>Отпуск <span>45 000 ₽</span></div><div class="bar"><i style="--w:75%"></i></div></div>
+        <div class="goal"><div>Ремонт <span>20 000 ₽</span></div><div class="bar"><i style="--w:33%"></i></div></div>
+        <div class="goal"><div>Запас <span>10 000 ₽</span></div><div class="bar"><i style="--w:17%"></i></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s7">
+  <div class="wrap">
+    <div class="txt">
+      <h2><span class="hd"><span>Ставится на экран как обычное приложение</span></span></h2>
+      <p class="lead">Откройте ссылку, добавьте на главный экран, и «Мои смены» запускается без адресной строки, со своей иконкой.</p>
+      <a class="cta" href="#s8">Открыть QR-код</a>
+    </div>
+    <ul class="feat">
+      <li><b>Тёмная и светлая тема</b><span>Подстраивается под телефон</span></li>
+      <li><b>Свои типы смен</b><span>Название, буква, цвет и время</span></li>
+      <li><b>Следующая смена</b><span>Подсказка над календарём</span></li>
+      <li><b>Свайп по месяцам</b><span>Листайте пальцем</span></li>
+      <li><b>Праздники России</b><span>Отмечены сами</span></li>
+      <li><b>Своё время в дне</b><span>Подмена или переработка</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" id="s8">
+  <div class="wrap">
+    <div class="txt">
+      <h2><span class="hd"><span>Попробуйте сами</span></span></h2>
+      <p class="lead">Наведите камеру телефона на код, откройте приложение и отметьте первую смену. Потом добавьте его на главный экран.</p>
+    </div>
+    <div class="demo"><div class="qr" role="img" aria-label="QR-код со ссылкой на приложение Мои смены"><svg viewBox="0 0 33 33" shape-rendering="crispEdges" aria-hidden="true"><path fill="#11151b" d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM19 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM14 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM25 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM28 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM20 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM4 13h1v1h-1zM6 13h1v1h-1zM8 13h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM18 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM27 13h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM4 15h1v1h-1zM6 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM28 15h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM13 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM21 16h1v1h-1zM22 16h1v1h-1zM24 16h1v1h-1zM26 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM16 17h1v1h-1zM21 17h1v1h-1zM23 17h1v1h-1zM25 17h1v1h-1zM27 17h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM13 18h1v1h-1zM17 18h1v1h-1zM19 18h1v1h-1zM23 18h1v1h-1zM24 18h1v1h-1zM25 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM4 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM16 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM28 19h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM26 20h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM17 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM26 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM4 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM28 23h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM18 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM7 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM16 25h1v1h-1zM17 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM28 25h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM7 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM13 26h1v1h-1zM19 26h1v1h-1zM20 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM18 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM25 27h1v1h-1zM28 27h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM18 28h1v1h-1zM21 28h1v1h-1zM23 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1z"/></svg></div></div>
+  </div>
+</section>
+
+<section class="slide" id="s9">
+  <div class="wrap">
+    <div class="txt">
+      <h2><span class="hd"><span>Как поставить на телефон</span></span></h2>
+      <p class="lead">Установка занимает полминуты и ничего не скачивает из магазина. На главном экране появится иконка, и приложение будет открываться как обычное.</p>
+      <p class="lead">Названия пунктов могут немного отличаться в зависимости от версии телефона.</p>
+      <a class="back" href="#s1">Вернуться к началу</a>
+    </div>
+    <div>
+      <div class="chips" id="os" role="group" aria-label="Телефон">
+        <button type="button" aria-pressed="true" data-os="ios">iPhone</button>
+        <button type="button" aria-pressed="false" data-os="and">Android</button>
+      </div>
+      <ol class="steps" id="st-ios">
+        <li style="--i:0"><span><b>Откройте ссылку в Safari.</b> QR-код с камеры откроет её сам.</span></li>
+        <li style="--i:1"><span>Нажмите <b>«Поделиться»</b>: квадрат со стрелкой вверх внизу экрана.</span></li>
+        <li style="--i:2"><span>Прокрутите меню и выберите <b>«На экран «Домой»»</b>.</span></li>
+        <li style="--i:3"><span>Нажмите <b>«Добавить»</b>. Иконка появится на главном экране.</span></li>
+      </ol>
+      <ol class="steps" id="st-and" hidden>
+        <li style="--i:0"><span><b>Откройте ссылку в Chrome.</b> QR-код с камеры откроет её сам.</span></li>
+        <li style="--i:1"><span>Нажмите <b>три точки</b> в правом верхнем углу.</span></li>
+        <li style="--i:2"><span>Выберите <b>«Установить приложение»</b> или <b>«Добавить на главный экран»</b>.</span></li>
+        <li style="--i:3"><span>Подтвердите. Иконка появится на главном экране.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const slides=[...document.querySelectorAll('.slide')];
+const dots=$('dots');
+slides.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Слайд '+(i+1));b.onclick=()=>s.scrollIntoView();dots.append(b)});
+
+/* Календарь героя: 6 недель, график 2 дня, 2 ночи, 2 выходных */
+const cal=$('cal'),cyc=['d','d','n','n','',''];
+for(let i=0;i<42;i++){
+  const e=document.createElement('i'),w=i%7,t=cyc[i%6];
+  e.textContent=(i%28)+1;
+  if(w===4||w===5)e.className='f';else if(w===6)e.className='u';
+  e.style.transitionDelay=(i*28)+'ms';
+  if(t){e.dataset.t=t;e.append(Object.assign(document.createElement('b'),{textContent:t==='d'?'Д':'Н'}))}
+  cal.append(e);
+}
+function paintCal(){[...cal.children].forEach((e,i)=>{if(e.dataset.t)setTimeout(()=>e.classList.add(e.dataset.t,'on'),RM?0:900+i*45)})}
+
+/* График */
+const strip=$('strip'),chips=[...$('chips').children],P=[[2,2],[3,3],[1,3]];
+for(let i=1;i<=14;i++){const e=document.createElement('i');e.textContent=i;strip.append(e)}
+let pi=0,pt=null;
+function setP(i){pi=i;const [on,off]=P[i];chips.forEach((c,k)=>c.setAttribute('aria-pressed',k===i));[...strip.children].forEach((e,d)=>e.classList.toggle('on',d%(on+off)<on))}
+chips.forEach((c,k)=>c.onclick=()=>{clearInterval(pt);pt=null;setP(k)});
+function loopP(){if(pt||RM){setP(0);return}setP(0);pt=setInterval(()=>setP((pi+1)%3),2600)}
+
+/* Числа */
+const nf=new Intl.NumberFormat('ru-RU');
+function tween(el,to,d){
+  const from=el._v||0;el._v=to;
+  if(RM){el.textContent=nf.format(to);return}
+  const t0=performance.now();
+  (function f(t){const k=Math.min(1,(t-t0)/(d||1300)),e=1-Math.pow(1-k,3);el.textContent=nf.format(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(f)})(t0);
+}
+function counters(){document.querySelectorAll('#tot b').forEach((b,i)=>setTimeout(()=>tween(b,+b.dataset.to),i*140))}
+
+/* Заметка */
+let ckDone=false;
+function checks(){if(ckDone)return;ckDone=true;document.querySelectorAll('.ck').forEach((c,i)=>setTimeout(()=>c.classList.add('done'),RM?0:900+i*800))}
+
+/* Калькулятор */
+let on=true,mt=null;
+const G=60000;
+function money(){
+  $('tg').classList.toggle('on',on);$('mx').classList.toggle('off',!on);
+  $('mg').textContent=nf.format(G)+' ₽';
+  tween($('mt'),on?7800:0,900);tween($('mn'),on?52200:G,1100);
+}
+function loopM(){
+  $('mn')._v=0;$('mt')._v=0;on=true;money();
+  if(mt||RM)return;
+  mt=setInterval(()=>{on=!on;money()},3200);
+}
+const fmtFix=()=>{['mt','mn'].forEach(id=>{const e=$(id);new MutationObserver(()=>{if(!e.textContent.endsWith('₽'))e.textContent+=' ₽'}).observe(e,{childList:true})})};fmtFix();
+
+const enter={s1:paintCal,s3:loopP,s4:counters,s5:checks,s6:loopM};
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  const s=e.target,seen=s._seen;
+  if(e.isIntersecting){
+    s.classList.add('in');
+    [...dots.children].forEach((d,i)=>d.classList.toggle('on',slides[i]===s));
+    if(!seen){s._seen=1;if(enter[s.id])enter[s.id]()}
+    else if(s.id==='s3'||s.id==='s6')(s.id==='s3'?loopP:loopM)();
+  }else{
+    if(s.id==='s3'){clearInterval(pt);pt=null}
+    if(s.id==='s6'){clearInterval(mt);mt=null}
+  }
+}),{threshold:.45});
+slides.forEach(s=>io.observe(s));
+
+/* Установка: iPhone или Android */
+const osb=[...$('os').children];
+osb.forEach(b=>b.onclick=()=>{
+  osb.forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const ios=b.dataset.os==='ios';
+  const a=$('st-ios'),n=$('st-and');
+  a.hidden=!ios;n.hidden=ios;
+});
+
+/* Прогресс и клавиши */
+addEventListener('scroll',()=>{const h=document.documentElement;$('bar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
+addEventListener('keydown',e=>{
+  const cur=slides.findIndex((s,i)=>{const r=s.getBoundingClientRect();return r.top>-innerHeight*.4&&r.top<innerHeight*.4}),i=cur<0?0:cur;
+  const go=n=>{if(slides[n]){e.preventDefault();slides[n].scrollIntoView()}};
+  if(['ArrowDown','PageDown','ArrowRight'].includes(e.key)||(e.key===' '&&e.target===document.body))go(i+1);
+  if(['ArrowUp','PageUp','ArrowLeft'].includes(e.key))go(i-1);
+});
+})();
+</script>
+</body>
+</html>
